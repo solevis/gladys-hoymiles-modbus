@@ -9,6 +9,7 @@
   "version": "0.1.0",
   "docker_image": "ghcr.io/solevis/gladys-hoymiles-modbus:0.1.0",
   "gladys_version": ">=5.3.0",
+  "cover_image": "https://raw.githubusercontent.com/solevis/gladys-hoymiles-modbus/main/cover.png",
   "categories": ["energy"],
   "keywords": [
     "Hoymiles",
@@ -37,18 +38,27 @@
     {
       "key": "host",
       "type": "string",
-      "label": { "en": "DTU IP address", "fr": "Adresse IP du DTU" },
+      "label": {
+        "en": "DTU IP address",
+        "fr": "Adresse IP du DTU"
+      },
       "description": {
         "en": "IP address or host name of the DTU on your network.",
         "fr": "Adresse IP ou nom d'hôte du DTU sur votre réseau."
       },
-      "placeholder": { "en": "e.g. 192.168.1.50", "fr": "ex. 192.168.1.50" },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50"
+      },
       "required": true
     },
     {
       "key": "port",
       "type": "number",
-      "label": { "en": "Modbus TCP port", "fr": "Port Modbus TCP" },
+      "label": {
+        "en": "Modbus TCP port",
+        "fr": "Port Modbus TCP"
+      },
       "required": false,
       "default": 502,
       "min": 1,
@@ -57,7 +67,10 @@
     {
       "key": "unit_id",
       "type": "number",
-      "label": { "en": "Modbus unit id", "fr": "Identifiant Modbus (unit id)" },
+      "label": {
+        "en": "Modbus unit id",
+        "fr": "Identifiant Modbus (unit id)"
+      },
       "description": {
         "en": "1 unless you changed it on the DTU.",
         "fr": "1, sauf si vous l'avez changé sur le DTU."
@@ -70,7 +83,10 @@
     {
       "key": "poll_interval",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)"
+      },
       "description": {
         "en": "Seconds between two reads of the DTU (10 to 600).",
         "fr": "Secondes entre deux lectures du DTU (10 à 600)."
@@ -84,7 +100,10 @@
   "actions": [
     {
       "key": "test_connection",
-      "label": { "en": "Test the connection", "fr": "Tester la connexion" },
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion"
+      },
       "timeout_seconds": 60
     }
   ]
