@@ -33,8 +33,10 @@ npm run format:check
 Run it against a real DTU and Gladys outside Docker:
 
 ```bash
-GLADYS_HOST_API_URL=... GLADYS_INTEGRATION_TOKEN=... GLADYS_INTEGRATION_SELECTOR=... \
-  DATA_DIR=./data LOG_LEVEL=debug node index.js
+GLADYS_HOST_API_URL=... 
+GLADYS_INTEGRATION_TOKEN=... 
+GLADYS_INTEGRATION_SELECTOR=...
+DATA_DIR=./data LOG_LEVEL=debug node index.js
 ```
 
 ## Releases
