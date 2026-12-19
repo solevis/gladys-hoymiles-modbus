@@ -20,5 +20,8 @@ the notes of the version's GitHub Release.
 - Stale readings (no link between the DTU and a micro-inverter, at night) are
   not published: the power drops to 0, the other values keep their last state.
 - "Test the connection" button in the Configuration screen.
+- System device that aggregates all micro-inverters: total power, total daily
+  yield, and efficiency (configurable nominal power for precise efficiency
+  calculation).
 
 [Unreleased]: https://github.com/solevis/gladys-hoymiles-modbus/commits/main

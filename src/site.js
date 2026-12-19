@@ -14,7 +14,7 @@
 import { createLogger } from '@gladysassistant/integration-sdk';
 import { ModbusTcpClient } from './modbus/client.js';
 import { groupByInverter, readDtuSerial, readPorts } from './hoymiles/reader.js';
-import { buildInverterDevice, inverterStates } from './devices.js';
+import { buildInverterDevice, inverterStates, buildSystemDevice, systemStates } from './devices.js';
 import { isConfigured } from './config.js';
 
 const logger = createLogger({ name: 'site' });
@@ -56,6 +56,7 @@ export class HoymilesSite {
     this.publishedConnection = null;
     this.timer = null;
     this.running = false;
+    this.systemDevicePublished = false;
     // Called when a micro-inverter or a PV input shows up: the devices must
     // be published again.
     this.onHardwareChanged = null;
@@ -136,7 +137,14 @@ export class HoymilesSite {
   }
 
   devices() {
-    return this.hardware.inverters.map((inverter) => buildInverterDevice(this.gladys, inverter));
+    const devices = this.hardware.inverters.map((inverter) =>
+      buildInverterDevice(this.gladys, inverter),
+    );
+    // Add system device if there are inverters
+    if (this.hardware.inverters.length > 0) {
+      devices.push(buildSystemDevice(this.gladys));
+    }
+    return devices;
   }
 
   statesOf(inverters) {
@@ -144,6 +152,10 @@ export class HoymilesSite {
       const known = this.hardware.inverters.find((inv) => inv.serial === inverter.serial);
       return inverterStates(this.gladys, inverter, { panels: (known?.ports.length ?? 0) > 1 });
     });
+  }
+
+  systemStatesOf(inverters) {
+    return systemStates(this.gladys, inverters, this.config?.nominal_power);
   }
 
   async setConnection(connected, message) {
@@ -177,6 +189,10 @@ export class HoymilesSite {
       await this.onHardwareChanged?.();
     }
     await this.gladys.publishChangedStates(this.statesOf(inverters), { heartbeat: HEARTBEAT_MS });
+    // Publish system aggregated states
+    await this.gladys.publishChangedStates(this.systemStatesOf(inverters), {
+      heartbeat: HEARTBEAT_MS,
+    });
     await this.setConnection(true);
     return { ok: true, inverters };
   }

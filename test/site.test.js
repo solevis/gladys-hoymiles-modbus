@@ -35,11 +35,14 @@ test('detection finds the DTU and one device per micro-inverter, accepted by Gla
   assert.equal(result.dtu, DTU_SERIAL);
   assert.equal(result.inverters.length, 1);
 
-  const [device] = gladys.fake.discoveredDevices;
-  assert.equal(gladys.fake.discoveredDevices.length, 1);
-  assert.match(device.external_id, new RegExp(`^ext:[^:]+:inverter:${HMS_SERIAL}$`));
+  // 1 inverter device + 1 system device = 2 devices
+  assert.equal(gladys.fake.discoveredDevices.length, 2);
+
+  // Check inverter device (first one)
+  const [inverterDevice, systemDevice] = gladys.fake.discoveredDevices;
+  assert.match(inverterDevice.external_id, new RegExp(`^ext:[^:]+:inverter:${HMS_SERIAL}$`));
   assert.deepEqual(
-    device.features.map((f) => f.external_id.split(':').at(-1)),
+    inverterDevice.features.map((f) => f.external_id.split(':').at(-1)),
     [
       'power',
       'today-production',
@@ -54,6 +57,14 @@ test('detection finds the DTU and one device per micro-inverter, accepted by Gla
       'pv2-current',
     ],
   );
+
+  // Check system device
+  assert.match(systemDevice.external_id, /^ext:[^:]+:system:hoymiles-system$/);
+  assert.deepEqual(
+    systemDevice.features.map((f) => f.external_id.split(':').at(-1)),
+    ['total-power', 'total-daily-yield', 'efficiency'],
+  );
+
   assert.deepEqual(store.files['hardware.json'], {
     dtu: DTU_SERIAL,
     inverters: [{ serial: HMS_SERIAL, ports: [1, 2] }],
@@ -171,7 +182,8 @@ test('the known micro-inverters survive a restart while the DTU is unreachable',
   dtu.online = false;
   const { site } = await createTestSite({ dtu, store });
   await assert.rejects(site.detect(), /ECONNREFUSED/);
-  assert.equal(site.devices().length, 1);
+  // 1 inverter + 1 system = 2 devices
+  assert.equal(site.devices().length, 2);
 });
 
 test('the test action reads the DTU and publishes the devices', async () => {
@@ -185,7 +197,8 @@ test('the test action reads the DTU and publishes the devices', async () => {
     message.fr,
     `DTU ${DTU_SERIAL} : 1 micro-onduleur(s), 2 entrée(s) PV, 409 W actuellement.`,
   );
-  assert.equal(gladys.fake.discoveredDevices.length, 1);
+  // 1 inverter + 1 system = 2 devices
+  assert.equal(gladys.fake.discoveredDevices.length, 2);
 });
 
 test('the test action asks for the address first', async () => {
@@ -194,4 +207,35 @@ test('the test action asks for the address first', async () => {
   site.configure(normalizeConfig({}));
   const actions = createActions({ site, publishDevices: async () => {} });
   await assert.rejects(actions.test_connection(), /address of the DTU first/);
+});
+
+test('system device publishes aggregated total power and daily yield', async () => {
+  const { site, gladys } = await createTestSite();
+  await detectAndPublish(site, gladys);
+
+  // First poll to get baseline data
+  await site.pollOnce();
+
+  // Check system states - look for states with system external IDs
+  const systemPowerState = gladys.fake.states.find((s) =>
+    s.device_feature_external_id.includes('system:hoymiles-system:total-power'),
+  );
+  const systemDailyYieldState = gladys.fake.states.find((s) =>
+    s.device_feature_external_id.includes('system:hoymiles-system:total-daily-yield'),
+  );
+  const systemEfficiencyState = gladys.fake.states.find((s) =>
+    s.device_feature_external_id.includes('system:hoymiles-system:efficiency'),
+  );
+
+  assert.ok(systemPowerState, 'System total-power state should be published');
+  assert.ok(systemDailyYieldState, 'System total-daily-yield state should be published');
+  assert.ok(systemEfficiencyState, 'System efficiency state should be published');
+
+  // Verify values (from fakeDtu: port1=210.5W + port2=198W = 408.5W total power
+  // todayProduction: port1=812Wh + port2=790Wh = 1602Wh = 1.602 kWh, rounded to 1.6)
+  assert.equal(systemPowerState.state, 408.5);
+  assert.equal(systemDailyYieldState.state, 1.6);
+  // Efficiency should be calculated based on 600W * 1 inverter = 600W nominal
+  // (408.5 / 600) * 100 = 68.083..., rounded to 68.1
+  assert.equal(systemEfficiencyState.state, 68.1);
 });

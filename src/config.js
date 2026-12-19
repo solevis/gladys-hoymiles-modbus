@@ -17,6 +17,9 @@ export const DEFAULT_CONFIG = {
   // Seconds between two reads of the DTU. The DTU does not receive the
   // micro-inverter data continuously: reading it more often rarely helps.
   poll_interval: 60,
+  // Total nominal power of the system in watts, for efficiency calculation.
+  // Optional: if not set, efficiency is estimated based on inverter count.
+  nominal_power: null,
 };
 
 export const POLL_INTERVAL_BOUNDS = { min: 10, max: 600 };
@@ -26,6 +29,14 @@ function toNumber(value, fallback) {
   return value === '' || value === null || value === undefined || !Number.isFinite(number)
     ? fallback
     : number;
+}
+
+function toNullableNumber(value, fallback) {
+  if (value === '' || value === null || value === undefined) {
+    return fallback;
+  }
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
 }
 
 function toInteger(value, fallback, min, max) {
@@ -47,6 +58,7 @@ export function normalizeConfig(raw = {}) {
       POLL_INTERVAL_BOUNDS.max,
       Math.max(POLL_INTERVAL_BOUNDS.min, pollInterval),
     ),
+    nominal_power: toNullableNumber(raw.nominal_power, DEFAULT_CONFIG.nominal_power),
   };
 }
 

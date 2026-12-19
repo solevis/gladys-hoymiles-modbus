@@ -1,10 +1,16 @@
 // -----------------------------------------------------------------------------
-// Gladys devices: one per micro-inverter managed by the DTU.
+// Gladys devices: one per micro-inverter managed by the DTU, plus one system
+// device that aggregates all inverters.
 //
 // Features of a micro-inverter:
 //   - production power (sum of its PV inputs), today and total production,
 //     grid voltage, temperature;
 //   - per PV input ("panel"): power, voltage and current.
+//
+// Features of the system device:
+//   - total power (sum of all inverters' power);
+//   - total daily yield (sum of all inverters' today production);
+//   - efficiency (total power / nominal power * 100).
 //
 // External ids are forever: they are built from the micro-inverter serial
 // number and the PV input number, never from a label or the configuration.
@@ -17,6 +23,7 @@ import {
 } from '@gladysassistant/integration-sdk';
 
 export const INVERTER_TYPE = 'inverter';
+export const SYSTEM_TYPE = 'system';
 
 export const FEATURES = {
   POWER: 'power',
@@ -26,10 +33,20 @@ export const FEATURES = {
   TEMPERATURE: 'temperature',
 };
 
+export const SYSTEM_FEATURES = {
+  TOTAL_POWER: 'total-power',
+  TOTAL_DAILY_YIELD: 'total-daily-yield',
+  EFFICIENCY: 'efficiency',
+};
+
 export const portFeature = (port, key) => `pv${port}-${key}`;
 
 export function inverterIds(gladys, serial) {
   return gladys.externalIds(INVERTER_TYPE, serial);
+}
+
+export function systemIds(gladys) {
+  return gladys.externalIds(SYSTEM_TYPE, 'hoymiles-system');
 }
 
 /**
@@ -113,6 +130,50 @@ export function buildInverterDevice(gladys, inverter) {
   };
 }
 
+/**
+ * Build the system device that aggregates all micro-inverters.
+ * @param {object} gladys GladysIntegration
+ */
+export function buildSystemDevice(gladys) {
+  const ids = systemIds(gladys);
+  const feature = (key, name, category, type, extra) => ({
+    name,
+    external_id: ids.feature(key),
+    category,
+    type,
+    read_only: true,
+    has_feedback: false,
+    keep_history: true,
+    ...extra,
+  });
+  return {
+    name: 'Hoymiles System',
+    external_id: ids.device,
+    params: [{ name: 'type', value: 'aggregate' }],
+    features: [
+      feature(
+        SYSTEM_FEATURES.TOTAL_POWER,
+        'Total Power',
+        C.ENERGY_PRODUCTION_SENSOR,
+        T.ENERGY_PRODUCTION_SENSOR.POWER,
+        { unit: U.WATT, min: 0, max: 50000 },
+      ),
+      feature(
+        SYSTEM_FEATURES.TOTAL_DAILY_YIELD,
+        'Total Daily Yield',
+        C.ENERGY_SENSOR,
+        T.ENERGY_SENSOR.ENERGY,
+        { unit: U.KILOWATT_HOUR, min: 0, max: 500 },
+      ),
+      feature(SYSTEM_FEATURES.EFFICIENCY, 'Efficiency', C.ENERGY_SENSOR, T.SENSOR.DECIMAL, {
+        unit: U.PERCENT,
+        min: 0,
+        max: 100,
+      }),
+    ],
+  };
+}
+
 const state = (externalId, value) =>
   Number.isFinite(value) ? [{ device_feature_external_id: externalId, state: value }] : [];
 
@@ -170,5 +231,57 @@ export function inverterStates(gladys, inverter, { panels }) {
       }
     }
   }
+  return states;
+}
+
+/**
+ * Aggregate states for the system device from all inverters.
+ *
+ * @param {object} gladys GladysIntegration
+ * @param {object[]} inverters array of grouped port blocks
+ * @param {number} [nominalPower] total nominal power in watts for efficiency calculation
+ */
+export function systemStates(gladys, inverters, nominalPower = null) {
+  const ids = systemIds(gladys);
+  const states = [];
+
+  // Calculate aggregates
+  let totalPower = 0;
+  let totalDailyYield = 0;
+  let inverterCount = 0;
+
+  for (const inverter of inverters) {
+    const linked = inverter.ports.filter((port) => port.linked);
+
+    // Sum power from all linked ports
+    totalPower += sum(linked.map((port) => port.pvPower));
+
+    // Sum daily yield from all ports (linked or not, counters are still valid)
+    totalDailyYield += sum(inverter.ports.map((port) => port.todayProduction));
+
+    inverterCount += 1;
+  }
+
+  // Round values
+  totalPower = round(totalPower, 1);
+  totalDailyYield = round(totalDailyYield / 1000, 2); // Convert from Wh to kWh
+
+  // Add states
+  states.push(
+    ...state(ids.feature(SYSTEM_FEATURES.TOTAL_POWER), totalPower),
+    ...state(ids.feature(SYSTEM_FEATURES.TOTAL_DAILY_YIELD), totalDailyYield),
+  );
+
+  // Calculate efficiency if nominal power is provided
+  if (nominalPower && nominalPower > 0) {
+    const efficiency = round((totalPower / nominalPower) * 100, 1);
+    states.push(...state(ids.feature(SYSTEM_FEATURES.EFFICIENCY), efficiency));
+  } else if (inverterCount > 0) {
+    // Fallback: assume 600W per inverter (typical Hoymiles micro-inverter)
+    const estimatedNominal = inverterCount * 600;
+    const efficiency = round((totalPower / estimatedNominal) * 100, 1);
+    states.push(...state(ids.feature(SYSTEM_FEATURES.EFFICIENCY), efficiency));
+  }
+
   return states;
 }

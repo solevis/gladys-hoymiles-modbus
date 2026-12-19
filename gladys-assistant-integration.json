@@ -95,6 +95,22 @@
       "default": 60,
       "min": 10,
       "max": 600
+    },
+    {
+      "key": "nominal_power",
+      "type": "number",
+      "label": {
+        "en": "Total nominal power (W)",
+        "fr": "Puissance nominale totale (W)"
+      },
+      "description": {
+        "en": "Total nominal power of your PV system in watts. Used to calculate efficiency. If not set, efficiency is estimated based on inverter count.",
+        "fr": "Puissance nominale totale de votre installation PV en watts. Utilisée pour calculer l'efficacité. Si non renseignée, l'efficacité est estimée en fonction du nombre d'onduleurs."
+      },
+      "required": false,
+      "default": null,
+      "min": 0,
+      "max": 100000
     }
   ],
   "actions": [

@@ -11,7 +11,7 @@ test('an empty configuration gets the defaults and is not configured', () => {
 test('form values are normalized', () => {
   assert.deepEqual(
     normalizeConfig({ host: ' 192.168.0.136 ', port: '1502', unit_id: '2', poll_interval: '30' }),
-    { host: '192.168.0.136', port: 1502, unit_id: 2, poll_interval: 30 },
+    { host: '192.168.0.136', port: 1502, unit_id: 2, poll_interval: 30, nominal_power: null },
   );
 });
 
