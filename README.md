@@ -1,3 +1,6 @@
+[![CI](https://github.com/solevis/gladys-hoymiles-modbus/actions/workflows/ci.yml/badge.svg)](https://github.com/solevis/gladys-hoymiles-modbus/actions/workflows/ci.yml)
+
+
 # Hoymiles (Modbus) for Gladys Assistant
 
 External integration for [Gladys Assistant](https://gladysassistant.com): reads
