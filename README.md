@@ -49,4 +49,4 @@ workflow (Actions → Release) to bump the version, tag it and publish the image
 
 ## License
 
-[Apache-2.0](LICENSE)
+[MIT](LICENSE)
