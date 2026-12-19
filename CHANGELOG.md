@@ -23,5 +23,7 @@ the notes of the version's GitHub Release.
 - System device that aggregates all micro-inverters: total power, total daily
   yield, and efficiency (configurable nominal power for precise efficiency
   calculation).
+- Dashboard widgets: system overview card, power production chart, and efficiency
+  gauge for easy monitoring.
 
 [Unreleased]: https://github.com/solevis/gladys-hoymiles-modbus/commits/main

@@ -108,7 +108,6 @@
         "fr": "Puissance nominale totale de votre installation PV en watts. Utilisée pour calculer l'efficacité. Si non renseignée, l'efficacité est estimée en fonction du nombre d'onduleurs."
       },
       "required": false,
-      "default": null,
       "min": 0,
       "max": 100000
     }
@@ -121,6 +120,89 @@
         "fr": "Tester la connexion"
       },
       "timeout_seconds": 60
+    }
+  ],
+  "widgets": [
+    {
+      "key": "hoymiles_system_overview",
+      "widget_type": "card",
+      "label": {
+        "en": "Hoymiles System Overview",
+        "fr": "Vue d'ensemble Hoymiles"
+      },
+      "description": {
+        "en": "Total power, daily production and efficiency of your Hoymiles solar system",
+        "fr": "Puissance totale, production journalier et efficacité de votre système solaire Hoymiles"
+      },
+      "widget_params": {
+        "items": [
+          {
+            "device_feature": "system:hoymiles-system:total-power",
+            "label": {
+              "en": "Total Power",
+              "fr": "Puissance Totale"
+            },
+            "unit": "W",
+            "icon": "mdi:lightning-bolt"
+          },
+          {
+            "device_feature": "system:hoymiles-system:total-daily-yield",
+            "label": {
+              "en": "Daily Yield",
+              "fr": "Production Journalière"
+            },
+            "unit": "kWh",
+            "icon": "mdi:solar-power"
+          },
+          {
+            "device_feature": "system:hoymiles-system:efficiency",
+            "label": {
+              "en": "Efficiency",
+              "fr": "Efficacité"
+            },
+            "unit": "%",
+            "icon": "mdi:gauge"
+          }
+        ]
+      }
+    },
+    {
+      "key": "hoymiles_power_chart",
+      "widget_type": "line_chart",
+      "label": {
+        "en": "Power Production History",
+        "fr": "Historique de Production"
+      },
+      "description": {
+        "en": "Power production over the last 24 hours",
+        "fr": "Production de puissance sur les dernières 24 heures"
+      },
+      "widget_params": {
+        "device_feature": "system:hoymiles-system:total-power",
+        "time_range": "24h",
+        "aggregation": "avg",
+        "chart_type": "line",
+        "color": "#FFA000",
+        "unit": "W"
+      }
+    },
+    {
+      "key": "hoymiles_efficiency_gauge",
+      "widget_type": "gauge",
+      "label": {
+        "en": "System Efficiency",
+        "fr": "Efficacité du Système"
+      },
+      "description": {
+        "en": "Current efficiency of your Hoymiles solar system",
+        "fr": "Efficacité actuelle de votre système solaire Hoymiles"
+      },
+      "widget_params": {
+        "device_feature": "system:hoymiles-system:efficiency",
+        "min": 0,
+        "max": 100,
+        "unit": "%"
+      }
     }
   ]
 }
