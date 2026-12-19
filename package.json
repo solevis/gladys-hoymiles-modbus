@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test"
+    "test": "node --test",
+    "prepare": "husky"
   },
   "engines": {
     "node": ">=22"
@@ -23,11 +24,16 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.3"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/solevis/gladys-hoymiles-modbus.git"
+  },
+  "lint-staged": {
+    "*.{js,json,md}": "npm run format"
   }
 }
