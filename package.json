@@ -1,0 +1,33 @@
+{
+  "name": "gladys-hoymiles-modbus",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gladys Assistant integration for Hoymiles micro-inverters, read locally from a DTU-Pro / DTU-Pro-S over Modbus TCP.",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@gladysassistant/integration-sdk": "^0.16.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/solevis/gladys-hoymiles-modbus.git"
+  }
+}

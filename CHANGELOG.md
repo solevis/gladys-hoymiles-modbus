@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this integration are documented in this file. The format
+follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
+uses [semantic versioning](https://semver.org/).
+
+Describe each change under `## [Unreleased]` as you make it. The Release
+workflow moves that section under the version it ships, and the section becomes
+the notes of the version's GitHub Release.
+
+## [Unreleased]
+
+### Added
+
+- Hoymiles micro-inverters read from a DTU-Pro / DTU-Pro-S over Modbus TCP:
+  one Gladys device per micro-inverter, with its production power, today and
+  total production, grid voltage and temperature, and the power, voltage and
+  current of each PV input.
+- Tolerates the wrong byte count some DTUs send in their Modbus responses.
+- Stale readings (no link between the DTU and a micro-inverter, at night) are
+  not published: the power drops to 0, the other values keep their last state.
+- "Test the connection" button in the Configuration screen.
+
+[Unreleased]: https://github.com/solevis/gladys-hoymiles-modbus/commits/main

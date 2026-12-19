@@ -1,0 +1,91 @@
+{
+  "manifest_version": 1,
+  "type": "device",
+  "name": "Hoymiles (Modbus)",
+  "description": {
+    "en": "Hoymiles micro-inverters read locally from a DTU-Pro over Modbus TCP, no cloud.",
+    "fr": "Micro-onduleurs Hoymiles lus en local depuis un DTU-Pro via Modbus TCP, sans cloud."
+  },
+  "version": "0.1.0",
+  "docker_image": "ghcr.io/solevis/gladys-hoymiles-modbus:0.1.0",
+  "gladys_version": ">=5.3.0",
+  "categories": ["energy"],
+  "keywords": [
+    "Hoymiles",
+    "DTU-Pro",
+    "DTU-Pro-S",
+    "Modbus TCP",
+    "micro-inverter",
+    "micro-onduleur",
+    "solar",
+    "solaire"
+  ],
+  "transports": ["local"],
+  "config_schema": [
+    {
+      "key": "intro",
+      "type": "section",
+      "label": {
+        "en": "Connect the DTU to your network",
+        "fr": "Raccordez le DTU à votre réseau"
+      },
+      "description": {
+        "en": "Plug the DTU-Pro / DTU-Pro-S into your network with an Ethernet cable and give it a fixed IP address on your router. Its Modbus TCP server answers on port 502. The DTU has no fresh data at night.",
+        "fr": "Branchez le DTU-Pro / DTU-Pro-S à votre réseau avec un câble Ethernet et donnez-lui une adresse IP fixe sur votre box. Son serveur Modbus TCP répond sur le port 502. Le DTU n'a plus de données fraîches la nuit."
+      }
+    },
+    {
+      "key": "host",
+      "type": "string",
+      "label": { "en": "DTU IP address", "fr": "Adresse IP du DTU" },
+      "description": {
+        "en": "IP address or host name of the DTU on your network.",
+        "fr": "Adresse IP ou nom d'hôte du DTU sur votre réseau."
+      },
+      "placeholder": { "en": "e.g. 192.168.1.50", "fr": "ex. 192.168.1.50" },
+      "required": true
+    },
+    {
+      "key": "port",
+      "type": "number",
+      "label": { "en": "Modbus TCP port", "fr": "Port Modbus TCP" },
+      "required": false,
+      "default": 502,
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "key": "unit_id",
+      "type": "number",
+      "label": { "en": "Modbus unit id", "fr": "Identifiant Modbus (unit id)" },
+      "description": {
+        "en": "1 unless you changed it on the DTU.",
+        "fr": "1, sauf si vous l'avez changé sur le DTU."
+      },
+      "required": false,
+      "default": 1,
+      "min": 0,
+      "max": 255
+    },
+    {
+      "key": "poll_interval",
+      "type": "number",
+      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "description": {
+        "en": "Seconds between two reads of the DTU (10 to 600).",
+        "fr": "Secondes entre deux lectures du DTU (10 à 600)."
+      },
+      "required": false,
+      "default": 60,
+      "min": 10,
+      "max": 600
+    }
+  ],
+  "actions": [
+    {
+      "key": "test_connection",
+      "label": { "en": "Test the connection", "fr": "Tester la connexion" },
+      "timeout_seconds": 60
+    }
+  ]
+}
