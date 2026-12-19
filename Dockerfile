@@ -17,7 +17,7 @@ WORKDIR /app
 
 # Install the PROD dependencies first (better build cache).
 COPY package.json package-lock.json* ./
-RUN npm ci --omit=dev || npm install --omit=dev
+RUN HUSKY=0 npm ci --omit=dev || HUSKY=0 npm install --omit=dev
 
 # Then the integration code.
 COPY index.js ./
