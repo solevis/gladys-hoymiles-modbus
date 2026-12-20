@@ -6,8 +6,8 @@
     "en": "Hoymiles micro-inverters read locally from a DTU-Pro over Modbus TCP, no cloud.",
     "fr": "Micro-onduleurs Hoymiles lus en local depuis un DTU-Pro via Modbus TCP, sans cloud."
   },
-  "version": "0.1.0",
-  "docker_image": "ghcr.io/solevis/gladys-hoymiles-modbus:0.1.0",
+  "version": "0.1.1",
+  "docker_image": "ghcr.io/solevis/gladys-hoymiles-modbus:0.1.1",
   "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/solevis/gladys-hoymiles-modbus/main/cover.png",
   "categories": ["energy"],
