@@ -16,6 +16,7 @@ import { normalizeConfig } from './src/config.js';
 import { HoymilesSite, MESSAGES } from './src/site.js';
 import { createFileStore } from './src/store.js';
 import { createActions } from './src/actions.js';
+import { registerWidgetHandlers } from './src/widgets.js';
 
 const gladys = new GladysIntegration();
 const site = new HoymilesSite({ gladys, store: createFileStore() });
@@ -110,6 +111,10 @@ gladys.handleShutdown(async (signal) => {
 // --- Startup -----------------------------------------------------------------
 logger.info('Starting the Hoymiles (Modbus) integration...');
 await site.init();
+
+// Register widget handlers before connecting
+registerWidgetHandlers(gladys);
+
 gladys.connect().catch((err) => {
   logger.error('Initial connection failed', err);
   process.exit(1);
