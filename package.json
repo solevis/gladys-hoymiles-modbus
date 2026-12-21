@@ -1,6 +1,6 @@
 {
   "name": "gladys-hoymiles-modbus",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Gladys Assistant integration for Hoymiles micro-inverters, read locally from a DTU-Pro / DTU-Pro-S over Modbus TCP.",
   "type": "module",
