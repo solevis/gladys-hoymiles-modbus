@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-01
+
 ## [0.1.3] - 2026-12-21
 
 ## [0.1.2] - 2026-12-20
@@ -32,7 +34,8 @@ the notes of the version's GitHub Release.
 - Dashboard widgets: system overview card, power production chart, and efficiency
   gauge for easy monitoring.
 
-[Unreleased]: https://github.com/solevis/gladys-hoymiles-modbus/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/solevis/gladys-hoymiles-modbus/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/solevis/gladys-hoymiles-modbus/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/solevis/gladys-hoymiles-modbus/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/solevis/gladys-hoymiles-modbus/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/solevis/gladys-hoymiles-modbus/releases/tag/v0.1.1
